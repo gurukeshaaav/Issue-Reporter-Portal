@@ -1,0 +1,4 @@
+-- Compatibility placeholder.
+-- Migration 012 already adds tickets.portal_user_id and its index.
+-- Keep this historical filename so databases that recorded it continue
+-- to recognize the same migration history; fresh databases safely no-op.

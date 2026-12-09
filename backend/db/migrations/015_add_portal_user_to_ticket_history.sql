@@ -1,0 +1,3 @@
+ALTER TABLE ticket_status_history
+ADD COLUMN changed_by_portal_user_id INTEGER
+REFERENCES portal_users(user_id);
