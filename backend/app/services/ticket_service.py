@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import json
 import secrets
 
@@ -8,6 +8,7 @@ from app.repositories.ticket_repo import (
     create_ticket,
     get_ticket_by_tracking_credentials,
     get_tickets_for_portal_user,
+    get_ticket_status_history_for_portal_user,
     IdempotencyConflictError,
 )
 from app.schemas.ticket_schema import TicketCreate
@@ -90,3 +91,16 @@ def get_portal_user_tickets(current_user: dict):
         )
 
     return get_tickets_for_portal_user(current_user)
+
+
+def get_portal_ticket_history(ticket_id: int, current_user: dict):
+    if current_user.get("role") not in {"student_council", "staff", "admin"}:
+        raise HTTPException(status_code=403, detail="You are not allowed to view ticket history")
+    try:
+        result = get_ticket_status_history_for_portal_user(ticket_id, current_user)
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    if result is None:
+        # Avoid disclosing whether a ticket exists outside the user's scope.
+        raise HTTPException(status_code=404, detail="Ticket not found")
+    return result
