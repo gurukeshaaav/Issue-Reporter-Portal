@@ -5,6 +5,14 @@ from datetime import datetime
 from app.core.database import get_connection
 
 
+TICKET_STATUS_TRANSITIONS = {
+    "open": "assigned",
+    "assigned": "in_progress",
+    "in_progress": "resolved",
+    "resolved": "closed",
+}
+
+
 class IdempotencyConflictError(Exception):
     """Raised when an idempotency key is reused with a different payload."""
 
@@ -270,13 +278,6 @@ def update_ticket_status(
 ):
     connection = get_connection()
 
-    allowed_transitions = {
-        "open": "assigned",
-        "assigned": "in_progress",
-        "in_progress": "resolved",
-        "resolved": "closed"
-    }
-
     try:
         connection.execute("BEGIN IMMEDIATE")
         connection.row_factory = sqlite3.Row
@@ -324,7 +325,7 @@ def update_ticket_status(
 
         current_status = ticket["status"]
 
-        if allowed_transitions.get(current_status) != new_status:
+        if TICKET_STATUS_TRANSITIONS.get(current_status) != new_status:
             connection.rollback()
             raise ValueError(
                 f"Invalid status transition: {current_status} to {new_status}"
@@ -437,5 +438,52 @@ def get_tickets_for_portal_user(user: dict):
 
         return [dict(ticket) for ticket in tickets]
 
+    finally:
+        connection.close()
+
+
+def get_ticket_status_history_for_portal_user(ticket_id: int, user: dict):
+    """Return a ticket's history only within the caller's ticket visibility scope."""
+    connection = get_connection()
+    try:
+        connection.row_factory = sqlite3.Row
+        role = user.get("role")
+        user_id = user.get("user_id")
+        if role in {"student_council", "staff"}:
+            ticket = connection.execute(
+                "SELECT ticket_id FROM tickets WHERE ticket_id = ? AND portal_user_id = ?",
+                (ticket_id, user_id),
+            ).fetchone()
+        elif role == "admin" and user.get("authority_id") is not None:
+            ticket = connection.execute(
+                "SELECT ticket_id FROM tickets WHERE ticket_id = ? AND authority_id = ?",
+                (ticket_id, user["authority_id"]),
+            ).fetchone()
+        else:
+            raise PermissionError("You are not allowed to view this ticket history.")
+
+        if ticket is None:
+            return None
+
+        rows = connection.execute("""
+            SELECT
+                h.history_id,
+                h.ticket_id,
+                h.old_status,
+                h.new_status,
+                h.remarks,
+                h.created_at,
+                CASE
+                    WHEN h.changed_by_portal_user_id IS NOT NULL THEN 'portal_admin'
+                    WHEN h.changed_by IS NOT NULL THEN 'authority'
+                    ELSE 'system'
+                END AS actor_type,
+                h.changed_by AS authority_user_id,
+                h.changed_by_portal_user_id AS portal_user_id
+            FROM ticket_status_history AS h
+            WHERE h.ticket_id = ?
+            ORDER BY h.history_id ASC
+        """, (ticket_id,)).fetchall()
+        return [dict(row) for row in rows]
     finally:
         connection.close()

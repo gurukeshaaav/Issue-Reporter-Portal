@@ -7,6 +7,7 @@ from app.services.ticket_service import (
     submit_ticket,
     track_ticket,
     get_portal_user_tickets,
+    get_portal_ticket_history,
 )
 from app.services.status_service import change_ticket_status
 
@@ -88,4 +89,15 @@ def update_ticket_status(
         payload,
         current_user,
     )
+    return {"data": result, "meta": {}}
+
+
+@router.get("/{ticket_id}/history")
+def get_ticket_history(
+    ticket_id: int,
+    current_user: dict = Depends(get_current_portal_user),
+):
+    if ticket_id <= 0:
+        raise HTTPException(status_code=422, detail="ticket_id must be positive")
+    result = get_portal_ticket_history(ticket_id, current_user)
     return {"data": result, "meta": {}}
