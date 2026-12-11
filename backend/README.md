@@ -65,6 +65,7 @@ python -m uvicorn app.main:app --reload --port 4000
 ```
 
 - Swagger UI: `http://127.0.0.1:4000/docs`
+- Portal ticket history: `GET /api/v1/tickets/{ticket_id}/history` (authenticated; Student Council/Staff see their own tickets, Admin sees tickets assigned to their authority).
 - Health check: `http://127.0.0.1:4000/api/v1/health`
 
 ## Run regression tests
