@@ -12,6 +12,7 @@ from app.repositories.ticket_repo import (
     IdempotencyConflictError,
 )
 from app.schemas.ticket_schema import TicketCreate
+from app.services.notification_service import notify_department
 
 
 def submit_ticket(
@@ -55,12 +56,25 @@ def submit_ticket(
             detail=str(error),
         ) from error
 
+    notification = {"status": "not_sent_replay"}
+    if not result["replayed"]:
+        notification = notify_department(
+            {
+                **ticket_data,
+                "ticket_id": result["ticket_id"],
+                "ticket_number": result["ticket_number"],
+                "status": result["status"],
+            },
+            "ticket_assignment",
+        )
+
     return {
         "ticket_id": result["ticket_id"],
         "ticket_number": result["ticket_number"],
         "status": result["status"],
         "reporter_token": result["reporter_token"],
         "replayed": result["replayed"],
+        "department_notification": notification["status"],
     }
 
 

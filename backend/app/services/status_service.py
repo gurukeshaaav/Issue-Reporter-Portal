@@ -3,6 +3,7 @@ from fastapi import HTTPException, status
 
 from app.repositories.ticket_repo import update_ticket_status
 from app.schemas.status_schema import TicketStatusUpdate
+from app.services.notification_service import notify_department
 
 
 def change_ticket_status(
@@ -44,6 +45,15 @@ def change_ticket_status(
                 detail="Ticket not found"
             )
 
+        notification = notify_department(
+            {
+                "ticket_id": ticket_id,
+                "authority_id": current_user["authority_id"],
+                "status": result["new_status"],
+            },
+            "status_update",
+        )
+        result["department_notification"] = notification["status"]
         return result
 
     except PermissionError as error:

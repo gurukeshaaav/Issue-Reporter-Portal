@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10243a"><title>CS Academy | Issue Reporter</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand-mark">CS</div><div><strong>CS Academy</strong><span>Issue Reporter Portal</span></div><button id="logout" class="ghost hidden">Sign out</button></header>
+  <main>
+    <section id="auth-view" class="auth-layout">
+      <div class="intro"><p class="eyebrow">CAMPUS SERVICES</p><h1>Report an issue.<br><em>Track the resolution.</em></h1><p>Submit campus maintenance and service requests and follow their progress through the appropriate department.</p><div class="secure-note">School email verification required · Authorized accounts only</div></div>
+      <div class="panel auth-panel"><p class="eyebrow">PORTAL ACCESS</p><h2 id="auth-title">Sign in with school email</h2>
+        <form id="request-form"><label>School email<input id="email" type="email" placeholder="name@csacademy.in" required></label><button class="primary" type="submit">Send verification code</button></form>
+        <form id="verify-form" class="hidden"><label>Verification code<input id="otp" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="8" required></label><label>Portal role<select id="role" required><option value="">Choose your role</option><option value="student_council">Student Council</option><option value="staff">Staff</option><option value="admin">Admin</option></select></label><button class="primary" type="submit">Verify and sign in</button><button type="button" id="back-auth" class="text-button">Use another email</button></form>
+        <p id="auth-message" class="message" role="status"></p>
+      </div>
+    </section>
+    <section id="app-view" class="hidden">
+      <div class="welcome"><div><p class="eyebrow">WORKSPACE</p><h1 id="welcome-title">Your dashboard</h1><p id="profile-line" class="muted"></p></div><span id="role-chip" class="chip"></span></div>
+      <nav class="tabs"><button class="tab active" data-tab="tickets">Tickets</button><button class="tab" data-tab="create">Create ticket</button><button class="tab" data-tab="track">Track ticket</button></nav>
+      <section id="tickets-tab" class="tab-content"><div class="section-heading"><div><h2>Ticket overview</h2><p class="muted">Tickets visible to your account</p></div><button id="refresh" class="secondary">Refresh</button></div><div id="ticket-list" class="ticket-list"><p class="muted">Loading tickets…</p></div></section>
+      <section id="create-tab" class="tab-content hidden"><div class="panel"><h2>Report a campus issue</h2><form id="ticket-form" class="form-grid">
+        <label>Your name<input id="reporter-name" required minlength="2" maxlength="100"></label><label>Contact email (optional)<input id="reporter-email" type="email"></label>
+        <label>Block<select id="block" required><option value="">Select block</option></select></label><label>Floor<select id="floor" required disabled><option value="">Select floor</option></select></label>
+        <label>Venue<select id="venue" required disabled><option value="">Select venue</option></select></label><label>Department<select id="authority" required><option value="">Select department</option></select></label>
+        <label>Priority<select id="priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label><label>Issue title<input id="issue-title" required minlength="5" maxlength="150"></label>
+        <label class="full">Description<textarea id="issue-description" required minlength="10" maxlength="2000" rows="5"></textarea></label><div class="full"><button class="primary" type="submit">Submit ticket</button></div>
+      </form><div id="create-message" class="message" role="status"></div></div></section>
+      <section id="track-tab" class="tab-content hidden"><div class="panel narrow"><h2>Track a ticket</h2><form id="track-form"><label>Ticket number<input id="track-number" placeholder="CSA-2026-0001" required></label><label>Reporter tracking token<input id="track-token" required minlength="20"></label><button class="primary">Find ticket</button></form><div id="track-result" class="message"></div></div></section>
+    </section>
+  </main>
+  <footer>CS Academy · Issue Reporter Portal <span>For campus service requests</span></footer>
+  <script src="app.js"></script>
+</body></html>
